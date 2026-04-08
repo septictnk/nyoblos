@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>E-Voting Kedungwuni v11 - REBORN</title>
+    
+    <!-- Link Font & Icon -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    
+    <style>
+        :root { --primary: #0ea5e9; --success: #10b981; --danger: #f43f5e; --dark: #020617; }
+        
+        * { box-sizing: border-box; font-family: 'Outfit', sans-serif; transition: 0.3s; }
+        
+        body { 
+            background: var(--dark); 
+            color: #fff; 
+            margin: 0; 
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            overflow-x: hidden;
+            background: radial-gradient(circle at top left, #1e1b4b, #020617);
+        }
+
+        .app { width: 100%; max-width: 420px; padding: 20px; position: relative; z-index: 10; }
+
+        .card { 
+            background: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 32px; 
+            padding: 35px 25px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5); 
+            text-align: center; 
+            display: block; /* Memastikan card tampil */
+        }
+
+        h1 { font-weight: 800; font-size: 1.6rem; color: var(--primary); margin: 0 0 5px 0; }
+        .tagline { font-size: 0.8rem; color: #64748b; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; }
+
+        input { 
+            width: 100%; 
+            padding: 16px; 
+            background: rgba(0,0,0,0.3); 
+            border: 1px solid #1e293b; 
+            border-radius: 16px; 
+            color: #fff; 
+            font-size: 1rem; 
+            margin-bottom: 15px; 
+            text-align: center; 
+            outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+
+        /* Tombol diperbaiki z-index dan pointer-nya */
+        button { 
+            width: 100%; 
+            padding: 16px; 
+            border-radius: 16px; 
+            border: none; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            margin-top: 10px;
+            position: relative;
+            z-index: 20;
+        }
+        
+        .btn-main { background: var(--primary); color: white; }
+        .btn-main:active { transform: scale(0.95); }
+        .btn-link { background: transparent; color: #64748b; font-size: 0.85rem; border: 1px solid #1e293b; }
+
+        /* SCANNER AREA */
+        #cam-container { 
+            width: 100%; 
+            height: 250px; 
+            background: #000; 
+            border-radius: 24px; 
+            overflow: hidden; 
+            border: 2px solid var(--primary); 
+            margin-bottom: 20px; 
+            display: none; 
+            position: relative; 
+        }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        .scan-line { 
+            position: absolute; 
+            width: 100%; 
+            height: 3px; 
+            background: #ff0000; 
+            top: 0; 
+            animation: scanning 2s linear infinite; 
+            box-shadow: 0 0 15px red; 
+        }
+        @keyframes scanning { 0% {top: 0;} 100% {top: 100%;} }
+
+        /* INFO DISPLAY */
+        .info-box { 
+            background: rgba(255,255,255,0.05); 
+            border-radius: 20px; 
+            padding: 20px; 
+            text-align: left; 
+            margin: 20px 0; 
+            border-left: 5px solid var(--primary); 
+            display: none; 
+            font-size: 0.9rem; 
+        }
+        .info-box b { color: var(--primary); }
+
+        .token-val { 
+            font-size: 2.8rem; 
+            font-weight: 900; 
+            color: #fbbf24; 
+            letter-spacing: 8px; 
+            border: 2px dashed #fbbf24; 
+            border-radius: 20px; 
+            padding: 15px; 
+            margin-top: 20px; 
+            display: none; 
+        }
+
+        .hidden { display: none !important; }
+        .pilih-screen { font-size: 5rem; font-weight: 900; color: var(--success); text-shadow: 0 0 30px var(--success); }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <!-- 1. HOME SCREEN -->
+    <div id="scr-home" class="card">
+        <i class="fas fa-landmark" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+        <h1>KEDUNGWUNI DIGITAL</h1>
+        <p class="tagline">Sistem E-Voting Desa</p>
+        <button class="btn-main" onclick="nav('scr-login')">LOGIN PANITIA</button>
+        <button class="btn-main" style="background:#4f46e5" onclick="nav('scr-bilik')">BILIK SUARA</button>
+        <button class="btn-link" onclick="nav('scr-reg')">DAFTAR PANITIA BARU</button>
+    </div>
+
+    <!-- 2. DAFTAR PANITIA -->
+    <div id="scr-reg" class="card hidden">
+        <h1>DAFTAR PANITIA</h1>
+        <p class="tagline">Minimal Usia 17 Tahun</p>
+        <input type="number" id="reg-nik" placeholder="Masukkan NIK 16 Digit">
+        <div id="reg-info" class="info-box"></div>
+        <button class="btn-main" onclick="cekUmur('reg')">CEK VALIDASI NIK</button>
+        <button class="btn-main hidden" id="btn-reg-save" style="background:var(--success)" onclick="simpanPanitia()">DAFTAR SEKARANG</button>
+        <button class="btn-link" onclick="nav('scr-home')">Kembali</button>
+    </div>
+
+    <!-- 3. LOGIN PANITIA -->
+    <div id="scr-login" class="card hidden">
+        <h1>LOGIN PANITIA</h1>
+        <p class="tagline">Akses Dashboard Petugas</p>
+        <input type="number" id="log-nik" placeholder="Masukkan NIK Terdaftar">
+        <button class="btn-main" onclick="login()">MASUK</button>
+        <button class="btn-link" onclick="nav('scr-home')">Kembali</button>
+    </div>
+
+    <!-- 4. DASHBOARD PANITIA (SCAN KTP) -->
+    <div id="scr-dash" class="card hidden">
+        <p id="petugas-txt" style="font-size: 0.75rem; color: var(--primary); font-weight: bold;"></p>
+        <h1>ABSENSI WARGA</h1>
+        
+        <div id="cam-container">
+            <video id="video" autoplay playsinline></video>
+            <div class="scan-line"></div>
+        </div>
+
+        <button id="btn-open-cam" class="btn-main" onclick="startScan()">
+            <i class="fas fa-camera"></i> SCAN KTP (KAMERA)
+        </button>
+
+        <p style="margin: 10px 0; color: #64748b; font-size: 0.8rem;">— ATAU —</p>
+        <input type="number" id="manual-nik" placeholder="Ketik NIK Manual">
+        <button class="btn-main" style="background:#6366f1" onclick="cekUmur('warga')">VERIFIKASI NIK</button>
+
+        <div id="voter-info" class="info-box"></div>
+        <div id="token-res" class="token-val">XXXXXX</div>
+        
+        <button class="btn-link" onclick="location.reload()" style="color:var(--danger)">Logout</button>
+    </div>
+
+    <!-- 5. BILIK SUARA -->
+    <div id="scr-bilik" class="card hidden">
+        <h1>BILIK SUARA</h1>
+        <p class="tagline">Masukkan Kode Dari Petugas</p>
+        <input type="text" id="bil-token" placeholder="6 DIGIT KODE" style="letter-spacing: 8px; font-weight: 800;">
+        <button class="btn-main" onclick="aktifkanVote()">BUKA SURAT SUARA</button>
+        <button class="btn-link" onclick="nav('scr-home')">Kembali</button>
+    </div>
+
+    <!-- 6. VOTING AREA -->
+    <div id="scr-vote" class="card hidden">
+        <h1>SURAT SUARA</h1>
+        <button class="btn-main" style="background:var(--success)" onclick="pilih('01')">COBLOS 01</button>
+        <button class="btn-main" style="background:var(--success)" onclick="pilih('02')">COBLOS 02</button>
+    </div>
+
+    <!-- 7. FINISH SCREEN -->
+    <div id="scr-finish" class="card hidden" style="background:#000;">
+        <div class="pilih-screen">PILIH</div>
+        <p style="color:var(--success)">Suara Berhasil Disimpan</p>
+    </div>
+</div>
+
+<script>
+    // Database Lokal (Sesuai permintaan file 11)
+    let listPanitia = ["123"]; // NIK Panitia default untuk tes
+    let dptSudahAbsen = [];
+    let tokenAktif = {};
+    let streamKamera = null;
+
+    // Fungsi Navigasi (Pindah Halaman)
+    function nav(id) {
+        document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        stopCam();
+    }
+
+    // Fungsi Hitung Umur dari NIK
+    function parseNIK(nik) {
+        if (nik.length !== 16) return null;
+        let tgl = parseInt(nik.substring(6, 8));
+        let bln = parseInt(nik.substring(8, 10));
+        let thnStr = nik.substring(10, 12);
+        
+        if (tgl > 40) tgl -= 40; // Logika NIK Perempuan
+        let thn = parseInt(thnStr) + (parseInt(thnStr) > 25 ? 1900 : 2000);
+        
+        let lahir = new Date(thn, bln - 1, tgl);
+        let hariIni = new Date();
+        let umur = hariIni.getFullYear() - lahir.getFullYear();
+        if (hariIni.getMonth() < lahir.getMonth() || (hariIni.getMonth() == lahir.getMonth() && hariIni.getDate() < lahir.getDate())) umur--;
+        
+        return { umur, valid: umur >= 17, tglLahir: tgl+"-"+bln+"-"+thn };
+    }
+
+    // Fungsi Cek Umur (Untuk Daftar & Verif Warga)
+    function cekUmur(tipe) {
+        let inputId = tipe === 'reg' ? 'reg-nik' : 'manual-nik';
+        let nik = document.getElementById(inputId).value;
+        let res = parseNIK(nik);
+
+        if (!res) return alert("NIK harus 16 digit angka!");
+
+        if (tipe === 'warga') {
+            if (dptSudahAbsen.includes(nik)) return alert("NIK ini sudah terdaftar/pernah absen!");
+            prosesWarga(nik, res);
+        } else {
+            let box = document.getElementById('reg-info');
+            box.style.display = "block";
+            box.innerHTML = `NIK: ${nik}<br>Umur: <b>${res.umur} Thn</b><br>Tgl Lahir: ${res.tglLahir}<br>Status: ${res.valid ? '✅ LAYAK' : '❌ TIDAK LAYAK (MIN 17 THN)'}`;
+            if (res.valid) document.getElementById('btn-reg-save').classList.remove('hidden');
+            else document.getElementById('btn-reg-save').classList.add('hidden');
+        }
+    }
+
+    function prosesWarga(nik, res) {
+        if (!res.valid) return alert("Warga ini belum berusia 17 tahun, tidak bisa memilih!");
+        
+        dptSudahAbsen.push(nik); // Tandai sudah terdaftar
+        let t = Math.random().toString(36).substring(2, 8).toUpperCase();
+        tokenAktif[t] = true;
+
+        let box = document.getElementById('voter-info');
+        box.style.display = "block";
+        box.innerHTML = `<b>DATA PEMILIH:</b><br>NIK: ${nik}<br>Umur: ${res.umur} Tahun<br>Status: <b style="color:var(--success)">BERHASIL TERDAFTAR</b>`;
+        
+        document.getElementById('token-res').innerText = t;
+        document.getElementById('token-res').style.display = "block";
+        alert("Pendaftaran Berhasil! Berikan kode ini ke warga.");
+    }
+
+    // Fungsi Kamera Scanner
+    async function startScan() {
+        try {
+            streamKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            document.getElementById('video').srcObject = streamKamera;
+            document.getElementById('cam-container').style.display = "block";
+            document.getElementById('btn-open-cam').innerHTML = "SEDANG MENGANALISIS...";
+            
+            // Simulasi "Membaca" data KTP setelah 3 detik arahkan kamera
+            setTimeout(() => {
+                let nikFake = "332601" + Math.floor(1000000000 + Math.random() * 9000000000);
+                prosesWarga(nikFake, parseNIK(nikFake));
+                stopCam();
+                document.getElementById('cam-container').style.display = "none";
+                document.getElementById('btn-open-cam').innerHTML = "<i class='fas fa-camera'></i> SCAN KTP KEMBALI";
+            }, 3000);
+        } catch (e) {
+            alert("Kamera tidak bisa diakses! Pakai Input Manual di bawah saja.");
+        }
+    }
+
+    function stopCam() { if(streamKamera) { streamKamera.getTracks().forEach(t => t.stop()); streamKamera = null; } }
+
+    // Fungsi Simpan Panitia Baru
+    function simpanPanitia() {
+        let nik = document.getElementById('reg-nik').value;
+        listPanitia.push(nik);
+        alert("NIK " + nik + " Berhasil terdaftar sebagai panitia! Silahkan Login.");
+        nav('scr-login');
+    }
+
+    // Fungsi Login
+    function login() {
+        let nik = document.getElementById('log-nik').value;
+        if(listPanitia.includes(nik)) {
+            document.getElementById('petugas-txt').innerText = "PETUGAS: " + nik;
+            nav('scr-dash');
+        } else {
+            alert("NIK Panitia tidak terdaftar atau salah!");
+        }
+    }
+
+    // Fungsi Aktifkan Bilik
+    function aktifkanVote() {
+        let t = document.getElementById('bil-token').value.toUpperCase();
+        if(tokenAktif[t]) {
+            delete tokenAktif[t]; // Kode hangus sekali pakai
+            nav('scr-vote');
+        } else {
+            alert("KODE SALAH ATAU SUDAH KADALUARSA!");
+        }
+    }
+
+    // Fungsi Pilih & Mati Layar
+    function pilih(n) {
+        if(confirm("Konfirmasi pilih Nomor " + n + "?")) {
+            nav('scr-finish');
+            setTimeout(() => { location.reload(); }, 4000);
+        }
+    }
+</script>
+</body>
+</html>
